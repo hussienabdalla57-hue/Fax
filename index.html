@@ -56,7 +56,8 @@ label{display:block;margin:8px 0 2px;font-size:13px;color:var(--mut)}
 @page{size:A4 landscape;margin:10mm}
 @media print{header,nav,.bar,.acts,.noprint,dialog{display:none!important}.pt{display:block;text-align:center;margin-bottom:8px}.pt h2{margin:4px 0}.pt p{margin:0;font-size:12px}body{background:#fff;color:#000;font-size:12px}main{padding:0;max-width:none}.tw{overflow:visible;border:0}.tw,.cal .d,.stat{background:#fff!important;color:#000}.cal .d.o{background:#f1f1f1!important}table{min-width:0;width:100%}th,td{border:1px solid #888;padding:4px 6px}th{background:#dcebef!important;color:#000}tr{break-inside:avoid}.tag,.ev,.cal .h,th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cal .d{min-height:80px}}
 #pv{display:none}
-@media print{body.pr main{display:none!important}body.pr #pv{display:block}.rh{position:relative;text-align:center;margin-bottom:8px;min-height:56px}.rh img{position:absolute;left:0;top:0;width:56px;height:56px}.rh h2{font-size:20pt;margin:0 64px}.rh p{margin:4px 0 0;font-size:14pt}.rf{position:fixed;bottom:0;left:0;font-size:11px}body.pr #pv{padding-bottom:8mm}.rt thead{display:table-header-group}.rt td,.rt th{text-align:right}.rt th{text-align:center}}
+@media print{body.pr main{display:none!important}body.pr #pv{display:block}.rh{margin-bottom:10px}.hb{width:fit-content}.gap{height:1.7em}#pv.fr{padding:5mm 6mm}.pf{position:fixed;top:0;left:0;right:0;bottom:0;border:4px solid #1a237e;outline:1px solid #1a237e;outline-offset:2px}.pf::after{content:'';position:absolute;inset:3px;border:1px solid #1a237e}.hb{font-size:12pt;font-weight:bold;line-height:1.7;font-family:Arial,sans-serif;white-space:nowrap}.hb div{text-decoration:underline;text-underline-offset:2px;text-decoration-skip-ink:none}.cl{text-align:center;font-size:12pt;font-weight:bold;margin-bottom:4px}.cl span{text-decoration:underline;text-underline-offset:2px;text-decoration-skip-ink:none}.rc{text-align:center}.rh h2{font-size:20pt;margin:0 0 6px;text-decoration:underline;text-underline-offset:2px;text-decoration-skip-ink:none}.rh p{margin:0;font-size:20pt;font-weight:bold;text-decoration:underline;text-underline-offset:2px;text-decoration-skip-ink:none}.rf{position:fixed;bottom:0;left:0;font-size:11px}body.pr #pv{padding-bottom:8mm}.bt{text-align:center;font-size:22pt;margin:0 0 6px}.bc{display:grid;grid-template-columns:repeat(7,1fr);height:150mm;border:1.5px solid #333}.bc .h{background:#dcebef;border:1px solid #444;text-align:center;font-weight:bold;padding:3px;font-size:13pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bc .c{border:1px solid #444;padding:3px 6px;font-size:14pt;font-weight:bold}.bc .c.x{background:#f3f3f3;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rt thead{display:table-header-group}.rt td,.rt th{text-align:right}.rt th{text-align:center}}
+@media print{.bt{table-layout:fixed;width:100%;border-collapse:collapse}.bt th{text-align:center;background:#dcebef!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:13pt}.bt td{vertical-align:top;font-size:13pt;font-weight:bold;text-align:right;padding:3px 6px}.bt td.o{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -125,7 +126,7 @@ function cal(){
  const body=cells.map(d=>{const k=iso(d);
   const all=DB.tasks.filter(x=>x.due===k),ev=all.slice(0,3).map(x=>`<div class="ev c-${cstat(x)}" title="${esc(x.title)}" onclick="event.stopPropagation();editTask('${x.id}')">${esc(x.title)}</div>`).join('');
   return `<div class="d${d.getMonth()!==m?' o':''}${k===today()?' t':''}" onclick="showDay('${k}')"><div class="n">${d.getDate()}</div>${ev}${all.length>3?`<div class="n">+${all.length-3} أخرى</div>`:''}</div>`}).join('');
- return `<div class="mt"><button class="btn alt" onclick="mv(-1)">‹ السابق</button><h2 style="text-align:center">${MON[m]} ${y}</h2><button class="btn alt" onclick="mv(1)">التالي ›</button><button class="btn alt noprint" onclick="window.print()">PDF / طباعة</button></div>
+ return `<div class="mt"><button class="btn alt" onclick="mv(-1)">‹ السابق</button><h2 style="text-align:center">${MON[m]} ${y}</h2><button class="btn alt" onclick="mv(1)">التالي ›</button><button class="btn alt noprint" onclick="window.print()">PDF / طباعة</button><button class="btn alt noprint" onclick="printBlank()">طباعة تقويم فاضي</button><button class="btn alt noprint" onclick="printBlank()">طباعة تقويم فاضي</button></div>
  <div class="pt"><img src="${LOGO}" alt=""><h2>التزامات شهر ${MON[m]} ${y}</h2></div>
  <div class="cal">${DAYS.map(d=>`<div class="h">${d}</div>`).join('')}${body}</div>
  <p class="noprint" style="color:var(--mut)">اضغط على أي يوم لعرض كل التزاماته وإضافة التزام جديد، أو على الالتزام نفسه لتعديله.</p>`;
@@ -236,7 +237,7 @@ const fmt=d=>d?d.split('-').reverse().join('/'):'';
 const rangeTasks=(a,b)=>DB.tasks.filter(x=>(!a||x.due>=a)&&(!b||x.due<=b)).sort(cmp('due','T'));
 const rangeFaxes=(a,b)=>DB.faxes.filter(f=>(!a||f.date>=a)&&(!b||f.date<=b)).sort(cmp('date','F'));
 function openExport(w){
- $('dlg').innerHTML=`<h3>استخراج ${w==='t'?'كشف التزامات':'كشف فاكسات'}</h3><label>اسم الوحدة</label><input id="e1" value="${esc(DB.unit||'')}"><div class="row"><div><label>من تاريخ</label><input type="date" id="e2" value="${F.from}"></div><div><label>إلى تاريخ</label><input type="date" id="e3" value="${F.to}"></div></div><p style="color:var(--mut);font-size:13px">اترك التاريخين فارغين لاستخراج الكل. الترتيب حسب اختيارك في الصفحة.</p><div class="acts"><button class="btn" onclick="doExport('${w}','w')">Word</button><button class="btn" onclick="doExport('${w}','p')">PDF</button><button class="btn alt" onclick="$('dlg').close()">إلغاء</button></div>`;
+ $('dlg').innerHTML=`<h3>استخراج ${w==='t'?'كشف التزامات':'كشف فاكسات'}</h3><label>درجة السرية (اختياري)</label><input id="e7" value="${esc(DB.cls||'')}" placeholder="سرى للغاية"><label>اسم الوحدة</label><input id="e1" value="${esc(DB.unit||'')}"><div class="row"><div><label>الترويسة: السطر الأول</label><input id="e4" value="${esc(DB.l1||'')}"></div><div><label>السطر الثاني</label><input id="e5" value="${esc(DB.l2||'')}"></div></div><label>تاريخ الاستخراج (السطر الثالث)</label><input type="date" id="e6" value="${today()}"><div class="row"><div><label>من تاريخ</label><input type="date" id="e2" value="${F.from}"></div><div><label>إلى تاريخ</label><input type="date" id="e3" value="${F.to}"></div></div><p style="color:var(--mut);font-size:13px">اترك التاريخين فارغين لاستخراج الكل. الترتيب حسب اختيارك في الصفحة.</p><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="e8" style="width:auto"${DB.frame!==false?' checked':''}> إطار للصفحة</label><div class="acts"><button class="btn" onclick="doExport('${w}','w')">Word</button><button class="btn" onclick="doExport('${w}','p')">PDF</button><button class="btn alt" onclick="$('dlg').close()">إلغاء</button></div>`;
  openDlg();
 }
 function doExport(w,k){
@@ -244,41 +245,89 @@ function doExport(w,k){
  if(a&&b&&a>b){alert('تاريخ البداية بعد تاريخ النهاية');return}
  const t=w==='t',list=t?rangeTasks(a,b):rangeFaxes(a,b);
  if(!list.length){alert('لا توجد بيانات في هذه الفترة');return}
- DB.unit=unit;save();$('dlg').close();
+ const l1=$('e4').value.trim(),l2=$('e5').value.trim(),dv=$('e6').value;const cls=$('e7').value.trim(),fr=$('e8').checked;DB.cls=cls;DB.frame=fr;DB.unit=unit;DB.l1=l1;DB.l2=l2;save();$('dlg').close();
  const R={unit,title:(t?'كشف التزامات':'كشف فاكسات')+(unit?' '+unit:''),period:a||b?'في المدة من '+(fmt(a)||'...')+' إلى '+(fmt(b)||'...'):'',
   head:t?['م','التاريخ','الالتزام','المسؤول','الفاكس','الموقف','التفاصيل']:['م','التاريخ','رقم الفاكس','الجهة','الموضوع','السرية','الموقف','المطلوب'],
   w:t?[600,1300,4400,2000,1300,1300,4498]:[600,1300,1300,2800,4500,1400,1500,1998],
   rows:t?list.map((x,i)=>{const f=DB.faxes.find(f=>f.id===x.fax);return[i+1,fmt(x.due),x.title,x.owner,f?f.no:'',cname(cstat(x)),x.note]}):list.map((f,i)=>[i+1,fmt(f.date),f.no,f.party,f.subject,f.sec,FS[f.status],f.need])};
+ const A=v=>String(v==null?'':v).replace(/ي(?![\u0621-\u0652ـ])/g,'ى').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+ R.cls=cls;R.frame=fr;
+ let hl=[];
+ if(l1||l2||dv){hl=[l1,l2].filter(Boolean);hl.push(dv?'التاريخ '+fmt(dv).replace(/\//g,' / '):'التاريخ / / '+new Date().getFullYear());hl=hl.map(A)}
+ let ctx=null;try{ctx=document.createElement('canvas').getContext('2d');ctx.font='bold 20px Arial'}catch(e){}
+ R.hw=0;
+ if(hl.length){
+  if(ctx&&ctx.measureText){const tg=Math.max(...hl.map(t=>ctx.measureText(t).width));hl=hl.map((t,i)=>kash(t,i?tg-ctx.measureText('ـ').width:tg,ctx));R.hw=Math.min(5200,Math.max(2000,Math.round(tg*12*1.05+216)))}
+  else R.hw=3400;
+ }
+ R.hl=hl;
+ R.cls=A(R.cls);R.title=A(R.title);R.period=A(R.period);R.rows=R.rows.map(r=>r.map(A));
  k==='w'?toWord(R,(t?'كشف التزامات ':'كشف فاكسات ')+today()+'.docx'):toPDF(R);
 }
-function toPDF(R){
- $('pv').innerHTML=`<div class="rh"><img src="${LOGO}" alt=""><div class="rc"><h2>${esc(R.title)}</h2>${R.period?`<p>${R.period}</p>`:''}</div></div><table class="rt"><thead><tr>${R.head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="rf">تاريخ الاستخراج: ${fmt(today())}</div>`;
+function kash(text,target,ctx){
+ const JN='بتثجحخسشصضطظعغفقكلمنهيئ',tw=ctx.measureText('ـ').width||1,need=Math.round((target-ctx.measureText(text).width)/tw);
+ if(need<=0)return text;
+ const pos=[];
+ for(let i=0;i<text.length-1;i++){const c=text[i],n=text[i+1];if(JN.includes(c)&&/[\u0621-\u064A]/.test(n)&&n!=='ء'&&!(c==='ل'&&'اأإآ'.includes(n)))pos.push(i)}
+ if(!pos.length)return text;
+ let out='';
+ for(let i=0;i<text.length;i++){out+=text[i];const j=pos.indexOf(i);if(j>=0)out+='ـ'.repeat(Math.floor((j+1)*need/pos.length)-Math.floor(j*need/pos.length))}
+ return out;
+}
+const AR=v=>String(v).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function printBlank(){
+ const y=cur.getFullYear(),m=cur.getMonth(),off=(new Date(y,m,1).getDay()+1)%7,n=new Date(y,m+1,0).getDate(),wk=Math.ceil((off+n)/7),h=wk>5?25:31,fr=DB.frame!==false;
+ let rows='';
+ for(let w=0;w<wk;w++){rows+=`<tr style="height:${h}mm">`;for(let d=0;d<7;d++){const i=w*7+d-off+1;rows+=i>=1&&i<=n?`<td>${AR(i)}</td>`:'<td class="o"></td>'}rows+='</tr>'}
+ $('pv').className=fr?'fr':'';
+ $('pv').innerHTML=`${fr?'<div class="pf"></div>':''}<div class="rh"><div class="rc"><h2>شهر ${MON[m]} ${AR(y)}</h2></div></div><table class="bt"><thead><tr>${DAYS.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
  document.body.classList.add('pr');
- window.onafterprint=()=>{document.body.classList.remove('pr');$('pv').innerHTML=''};
+ window.onafterprint=()=>{document.body.classList.remove('pr');$('pv').innerHTML='';$('pv').className=''};
+ setTimeout(()=>window.print(),200);
+}
+const ar=v=>String(v).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function printBlank(){
+ const y=cur.getFullYear(),m=cur.getMonth(),off=(new Date(y,m,1).getDay()+1)%7,dim=new Date(y,m+1,0).getDate(),wk=Math.ceil((off+dim)/7);
+ let c='';
+ for(let i=0;i<wk*7;i++){const d=i-off+1,ok=d>=1&&d<=dim;c+=`<div class="c${ok?'':' x'}">${ok?ar(d):''}</div>`}
+ const fr=DB.frame!==false;
+ $('pv').className=fr?'fr':'';
+ $('pv').innerHTML=`${fr?'<div class="pf"></div>':''}<h2 class="bt">${MON[m]} ${ar(y)}</h2><div class="bc" style="grid-template-rows:auto repeat(${wk},1fr)">${DAYS.map(d=>`<div class="h">${d}</div>`).join('')}${c}</div>`;
+ document.body.classList.add('pr');
+ window.onafterprint=()=>{document.body.classList.remove('pr');$('pv').innerHTML='';$('pv').className=''};
+ setTimeout(()=>window.print(),200);
+}
+function toPDF(R){
+ const hb=R.hl.length?`<div class="hb">${R.hl.map(t=>`<div>${esc(t)}</div>`).join('')}</div><div class="gap"></div>`:'';
+ $('pv').className=R.frame?'fr':'';
+ $('pv').innerHTML=`${R.frame?'<div class="pf"></div>':''}${R.cls?`<div class="cl"><span>${esc(R.cls)}</span></div>`:''}${hb}<div class="rh"><div class="rc"><h2>${esc(R.title)}</h2>${R.period?`<p>${R.period}</p>`:''}</div></div><table class="rt"><thead><tr>${R.head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ document.body.classList.add('pr');
+ window.onafterprint=()=>{document.body.classList.remove('pr');$('pv').innerHTML='';$('pv').className=''};
  setTimeout(()=>window.print(),200);
 }
 function toWord(R,name){
- const rp=(o={})=>`<w:rPr><w:rtl/>${o.b?'<w:b/><w:bCs/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}<w:sz w:val="${o.z||22}"/><w:szCs w:val="${o.z||22}"/></w:rPr>`;
+ const rp=(o={})=>`<w:rPr>${o.b?'<w:b/><w:bCs/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}${o.sp?`<w:spacing w:val="${o.sp}"/>`:''}<w:sz w:val="${o.z||22}"/><w:szCs w:val="${o.z||22}"/>${o.u?'<w:u w:val="single"/>':''}<w:rtl/></w:rPr>`;
  const para=(t,o={})=>`<w:p><w:pPr><w:bidi/>${o.j?`<w:jc w:val="${o.j}"/>`:''}<w:spacing w:before="40" w:after="40"/></w:pPr><w:r>${rp(o)}<w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`;
- const cell=(w,inner,fill)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:''}<w:vAlign w:val="center"/></w:tcPr>${inner}</w:tc>`;
+ const cell=(w,inner,fill,nw)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:''}${nw?'<w:noWrap/>':''}<w:vAlign w:val="center"/></w:tcPr>${inner}</w:tc>`;
  const none='<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>';
  const bd=['top','left','bottom','right','insideH','insideV'].map(e=>`<w:${e} w:val="single" w:sz="4" w:space="0" w:color="666666"/>`).join('');
- const logo=`<w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="600000" cy="600000"/><wp:docPr id="1" name="logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="600000" cy="600000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
- const mid=para(R.title,{b:1,z:40,j:'center'})+(R.period?para(R.period,{z:32,j:'center'}):'');
- const top=`<w:tbl><w:tblPr><w:tblW w:w="15398" w:type="dxa"/><w:bidiVisual/>${none}<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="1800"/><w:gridCol w:w="11798"/><w:gridCol w:w="1800"/></w:tblGrid><w:tr>${cell(1800,'<w:p/>')}${cell(11798,mid)}${cell(1800,logo)}</w:tr></w:tbl><w:p/>`;
- const hr=`<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>${R.head.map((h,i)=>cell(R.w[i],para(h,{b:1,c:'FFFFFF',j:'center'}),'0E9AA7')).join('')}</w:tr>`;
- const br=R.rows.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((c,i)=>cell(R.w[i],para(c,{j:i<2?'center':''}))).join('')}</w:tr>`).join('');
- const tbl=`<w:tbl><w:tblPr><w:tblW w:w="15398" w:type="dxa"/><w:bidiVisual/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${R.w.map(x=>`<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>${hr}${br}</w:tbl>`;
+  const mid=para(R.title,{b:1,z:40,u:1,j:'center'})+(R.period?para(R.period,{b:1,z:40,u:1,j:'center'}):'');
+ let top='';
+ if(R.cls)top+=para(R.cls,{b:1,z:24,u:1,j:'center'});
+ if(R.hl.length)top+=R.hl.map(t=>para(t,{b:1,z:24,u:1})).join('')+'<w:p/>';
+ top+=mid+'<w:p/>';
+ const MG=R.frame?900:720,PW=16838-2*MG,WW=R.w.map(x=>Math.round(x*PW/15398));
+ const hr=`<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>${R.head.map((h,i)=>cell(WW[i],para(h,{b:1,c:'FFFFFF',j:'center'}),'0E9AA7')).join('')}</w:tr>`;
+ const br=R.rows.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((c,i)=>cell(WW[i],para(c,{j:i<2?'center':''}))).join('')}</w:tr>`).join('');
+ const tbl=`<w:tbl><w:tblPr><w:tblW w:w="${PW}" w:type="dxa"/><w:bidiVisual/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${WW.map(x=>`<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>${hr}${br}</w:tbl>`;
  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
- const doc=H+`<w:document xmlns:w="${W}" xmlns:r="${RN}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${top}${tbl}<w:p/><w:sectPr><w:footerReference w:type="default" r:id="rId3"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>`;
- const bin=atob(LOGO.split(',')[1]),png=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)png[i]=bin.charCodeAt(i);
- const files=[
- ['[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+ const doc=H+`<w:document xmlns:w="${W}" xmlns:r="${RN}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${top}${tbl}<w:p/><w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="${MG}" w:right="${MG}" w:bottom="${MG}" w:left="${MG}" w:header="360" w:footer="360" w:gutter="0"/>${R.frame?'<w:pgBorders w:offsetFrom="page">'+['top','left','bottom','right'].map(e=>`<w:${e} w:val="thinThickThinSmallGap" w:sz="24" w:space="22" w:color="1A237E"/>`).join('')+'</w:pgBorders>':''}<w:bidi/></w:sectPr></w:body></w:document>`;
+  const files=[
+ ['[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
  ['_rels/.rels',H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RN}/officeDocument" Target="word/document.xml"/></Relationships>`],
- ['word/_rels/document.xml.rels',H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RN}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${RN}/image" Target="media/logo.png"/><Relationship Id="rId3" Type="${RN}/footer" Target="footer1.xml"/></Relationships>`],
+ ['word/_rels/document.xml.rels',H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RN}/styles" Target="styles.xml"/></Relationships>`],
  ['word/styles.xml',H+`<w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="ar-EG" w:bidi="ar-EG"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`],
- ['word/footer1.xml',H+`<w:ftr xmlns:w="${W}"><w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:rPr><w:rtl/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">تاريخ الاستخراج: ${fmt(today())}</w:t></w:r></w:p></w:ftr>`],
- ['word/document.xml',doc],['word/media/logo.png',png]];
+ ['word/document.xml',doc]];
  dl(name,'application/octet-stream',zip(files,'application/vnd.openxmlformats-officedocument.wordprocessingml.document'));
 }
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
